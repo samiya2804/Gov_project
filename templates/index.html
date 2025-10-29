@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <title>MGNREGA जिला प्रदर्शन</title>
+  <style>
+    
+    body {
+      background-color: #e9f5dc;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      text-align: center;
+      padding: 40px 25px;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 28px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    h1 {
+      color: #1b5e20;
+      margin-bottom: 10px;
+    }
+    p {
+      color: #444;
+      font-size: 1.05em;
+      margin-bottom: 20px;
+    }
+    select, button {
+      width: 90%;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    button {
+      background-color: #388e3c;
+      color: white;
+      border: none;
+      font-size: 1.2em;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+      background-color: #2e7d32;
+    }
+    .audio-guide {
+      margin-top: 22px;
+      color: #004d40;
+      cursor: pointer;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>अपना जिला चुनें</h1>
+    <p>यहां आप अपने जिले का मनरेगा प्रदर्शन देख सकते हैं 👇</p>
+
+    <form id="districtForm">
+      <label for="districtSelect" style="font-weight: bold;">अपना जिला चुनें (Select District)</label><br>
+      <select id="districtSelect" onchange="toggleButton()">
+        <option value="">-- जिला चुनें --</option>
+        {% for district in districts %}
+          <option value="{{ district.code }}">{{ district.name }}</option>
+        {% endfor %}
+      </select>
+
+      <button id="viewButton" disabled>प्रदर्शन देखें</button>
+    </form>
+
+    <div class="audio-guide" onclick="playGuide()">🔊 निर्देश सुनें (Listen to Instructions)</div>
+    <audio id="guideAudio" src="{{ url_for('static', filename='audio/guide.mp3') }}"></audio>
+
+    <p style="margin-top:15px; color:#555;">🌱 डेटा स्रोत: सरकारी MGNREGA पोर्टल</p>
+  </div>
+
+  <script>
+    function playGuide() {
+      document.getElementById('guideAudio').play();
+    }
+    function toggleButton() {
+      const select = document.getElementById('districtSelect');
+      document.getElementById('viewButton').disabled = !select.value;
+    }
+    document.getElementById('districtForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const code = document.getElementById('districtSelect').value;
+      if (code) window.location.href = '/performance/' + code;
+    });
+  </script>
+
+
+</body>
+</html>

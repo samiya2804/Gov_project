@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ district_name }} | मनरेगा प्रदर्शन</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #e8f5e9;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2e7d32;
+    }
+    .cards {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 30px;
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      width: 320px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: scale(1.02);
+    }
+    .metric {
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #1b5e20;
+    }
+    .number {
+      font-size: 3em;
+      margin: 10px 0;
+      font-weight: 700;
+    }
+    .trend.up { color: green; }
+    .trend.down { color: red; }
+    .trend.neutral { color: gray; }
+
+    table {
+      border-collapse: collapse;
+      width: 80%;
+      margin: 40px auto;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #c8e6c9;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 0.9em;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>{{ district_name }} का मनरेगा प्रदर्शन</h1>
+  <h2>{{ current.month }} {{ current.fin_year }}</h2>
+
+  <p style="text-align:center; max-width:700px; margin:10px auto; color:#2e7d32;">
+    यह डेटा आपके जिले में मनरेगा के हाल के प्रदर्शन को दर्शाता है — कार्य दिवस और कुल खर्च।
+  </p>
+
+  <!--  Audio -->
+  <audio id="introAudio" controls style="display:block; margin:20px auto;">
+    <source src="{{ url_for('static', filename='audio/ttsMP3.com_VoiceText_2025-10-28_22-50-11.mp3') }}" type="audio/mpeg">
+  </audio>
+
+  <div class="cards">
+    <div class="card">
+      <div class="metric">⛏️ औसत कार्य दिवस</div>
+      <div class="number">{{ current.avg_days_work_per_hh | round(1) }}</div>
+      <p class="trend {{ work_trend }}">
+        {% if work_trend == 'up' %}
+          ▲ वृद्धि हुई
+        {% elif work_trend == 'down' %}
+          ▼ कमी आई
+        {% else %}
+          — कोई बदलाव नहीं
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="metric">💰 कुल खर्च</div>
+      <div class="number">₹{{ current.total_expenditure_crores | round(2) }} Cr</div>
+      <p class="trend {{ exp_trend }}">
+        {% if exp_trend == 'up' %}
+          ▲ अधिक खर्च
+        {% elif exp_trend == 'down' %}
+          ▼ कम खर्च
+        {% else %}
+          — सामान्य
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <h3 style="text-align:center; margin-top:40px;">📆 पिछले 6 महीनों का रिकॉर्ड</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>महीना</th>
+        <th>औसत कार्य दिवस</th>
+        <th>कुल खर्च (₹ Cr)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in history %}
+      <tr {% if loop.first %}style="background:#a5d6a7;"{% endif %}>
+        <td>{{ r.month }} {{ r.fin_year }}{% if loop.first %} (नवीनतम){% endif %}</td>
+        <td>{{ r.avg_days_work_per_hh | round(1) }}</td>
+        <td>₹{{ r.total_expenditure_crores | round(2) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="width:80%; margin:40px auto;">
+    <canvas id="trendChart"></canvas>
+  </div>
+
+  <div style="text-align:center; margin-bottom: 2rem; margin-top: 30px;">
+    <a href="/">↩️ दूसरा जिला चुनें (Select Another District)</a>
+  </div>
+
+ 
+  <hr style="color: #1b5e20;">
+
+  <footer>
+    स्रोत: मनरेगा डेटा पोर्टल | Developed by <b>Samiya</b> — AI & Data Science
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const ctx = document.getElementById('trendChart');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [{% for r in history|reverse %}'{{ r.month }} {{ r.fin_year }}',{% endfor %}],
+        datasets: [{
+          label: 'औसत कार्य दिवस',
+          data: [{% for r in history|reverse %}{{ r.avg_days_work_per_hh }},{% endfor %}],
+          borderColor: '#388e3c',
+          backgroundColor: 'rgba(56,142,60,0.2)',
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+  </script>
+
+  <script>
+    
+    document.addEventListener("click", () => {
+      const audio = document.getElementById("introAudio");
+      audio.play().catch(() => console.log("Autoplay blocked"));
+    }, { once: true });
+  </script>
+
+</body>
+</html>
