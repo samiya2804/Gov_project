@@ -1,6 +1,8 @@
 # Gov_project
 
 🏛️ MGNREGA Performance Dashboard
+
+
 📖 Overview
 
 This project is a data-driven web application built to visualize and analyze the performance of the Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA) scheme across different districts.
@@ -43,6 +45,8 @@ Database	SQLite
 Data Handling	Pandas
 Deployment	Render
 Audio Support	Custom Hindi audio (MP3) via <audio> tag
+
+
 🧮 Dataset
 
 The dataset used is derived from MGNREGA public performance data, cleaned and formatted using Pandas.
