@@ -66,8 +66,7 @@ A caching script (create_cache_db.py) preprocesses CSV data and stores it in a l
 
 🚀 How to Run Locally
 # 1️⃣ Clone the repository
-git clone https://github.com/your-username/mgnrega-performance-dashboard.git
-cd mgnrega-performance-dashboard
+git clone https://github.com/samiya2804/Gov_project.git
 
 # 2️⃣ Install dependencies
 pip install -r requirements.txt
